@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { FileSignature, Upload, Download, CheckCircle2, AlertCircle, Copy, Check } from "lucide-react";
-import { signDocument, base64UrlToHex } from "../crypto/cryptoEngine";
+import { signDocument, base64UrlToHex, parsePrivateKeyFile } from "../crypto/cryptoEngine";
 
 export default function SignDocumentTab({ onInspect }) {
   const [docFile, setDocFile] = useState(null);
   const [privateKeyData, setPrivateKeyData] = useState(null);
+  const [privateKeyName, setPrivateKeyName] = useState("");
   const [signerName, setSignerName] = useState("");
   const [signatureResult, setSignatureResult] = useState(null);
   const [copiedJson, setCopiedJson] = useState(false);
@@ -13,22 +14,23 @@ export default function SignDocumentTab({ onInspect }) {
 
   const handlePrivateKeyUpload = async (e) => {
     setError("");
+    setSignatureResult(null);
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
-      const jwk = parsed.privateJwk || parsed;
-      if (!jwk.d || jwk.crv !== "P-256") {
-        throw new Error("File bukan Private Key ECDSA P-256 (.jwk) yang valid.");
-      }
+      // Mendukung .jwk/.json (hasil unduhan aplikasi) dan .pem (PKCS#8)
+      const { jwk, owner } = await parsePrivateKeyFile(await file.text());
       setPrivateKeyData(jwk);
-      if (parsed.owner && !signerName) {
-        setSignerName(parsed.owner);
+      setPrivateKeyName(file.name);
+      if (owner && !signerName) {
+        setSignerName(owner);
       }
     } catch (err) {
       setPrivateKeyData(null);
+      setPrivateKeyName("");
       setError(err.message || "Gagal membaca file Private Key.");
+    } finally {
+      e.target.value = "";
     }
   };
 
@@ -36,7 +38,7 @@ export default function SignDocumentTab({ onInspect }) {
     e.preventDefault();
     setError("");
     if (!docFile || !privateKeyData) {
-      setError("Harap unggah dokumen dan file Private Key (.jwk) terlebih dahulu.");
+      setError("Harap unggah dokumen dan file Private Key (.jwk / .pem) terlebih dahulu.");
       return;
     }
 
@@ -126,16 +128,18 @@ export default function SignDocumentTab({ onInspect }) {
 
         <div>
           <label className="block text-xs font-semibold text-slate-300 mb-1">
-            2. Muat Berkas Private Key (.jwk)
+            2. Muat Berkas Private Key (.jwk / .pem)
           </label>
           <label className="flex items-center justify-between bg-slate-950 border border-dashed border-slate-700 hover:border-rose-500 rounded-lg px-4 py-2.5 cursor-pointer transition">
             <span className="text-sm text-slate-300 truncate">
-              {privateKeyData ? "Private Key ECDSA P-256 berhasil dimuat" : "Pilih file *_private_key.jwk..."}
+              {privateKeyData
+                ? `Private Key ECDSA P-256 berhasil dimuat (${privateKeyName})`
+                : "Pilih file *_private_key.jwk atau *_private_key.pem..."}
             </span>
             <Upload className="w-4 h-4 text-rose-400 shrink-0" />
             <input
               type="file"
-              accept=".jwk,.json"
+              accept=".jwk,.json,.pem"
               onChange={handlePrivateKeyUpload}
               className="hidden"
             />
