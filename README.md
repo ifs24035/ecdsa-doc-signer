@@ -3,7 +3,7 @@
 Aplikasi web berbasis *client-side cryptography* untuk menjamin **Autentikasi**, **Integritas Data**, dan sifat **Nirsangkal (*Non-Repudiation*)** pada dokumen digital menggunakan fungsi *hash* **SHA-256** dan algoritma tanda tangan digital kurva eliptik **ECDSA (NIST P-256 / `secp256r1`)**.
 
 - **Live Demo Aplikasi:** [https://ecdsa-doc-signer.vercel.app](https://ecdsa-doc-signer.vercel.app)
-- **Video Demo (YouTube Unlisted):** [https://youtu.be/LINK_VIDEO_DEMO](https://youtu.be/LINK_VIDEO_DEMO)  <!-- GANTI dengan tautan YouTube unlisted kalian -->
+- **Video Demo (YouTube Unlisted):** [https://youtu.be/hpUiQnbmtY4](https://youtu.be/LINK_VIDEO_DEMO)  <!-- GANTI dengan tautan YouTube unlisted kalian -->
 
 ---
 
